@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samarthak — Super Admin Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary:#6d28d9; --primary-light:#f5f3ff; --primary-dark:#5b21b6;
+        --bg:#f4f2fb; --bg2:#ffffff; --dark:#0f172a; --grey:#64748b;
+        --border:#e2e8f0; --card-shadow:0 4px 24px rgba(109,40,217,0.08),0 1px 4px rgba(0,0,0,0.05);
+        --radius:18px; --radius-sm:10px;
+    }
+    *{box-sizing:border-box;}
+    body{font-family:'Nunito',sans-serif;background:var(--bg);margin:0;padding-bottom:40px;color:var(--dark);min-height:100vh;}
+    h1,h2,h3{font-family:'Sora',sans-serif;}
+
+    /* ===== LOGIN ===== */
+    #sa-login-sec{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+    .sa-login-card{width:100%;max-width:420px;background:var(--bg2);border-radius:var(--radius);box-shadow:0 20px 60px rgba(109,40,217,0.18);overflow:hidden;animation:card-in 0.4s ease both;}
+    @keyframes card-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+    .sa-login-header{background:linear-gradient(135deg,#4c1d95,#6d28d9,#7c3aed);padding:32px 28px;text-align:center;color:white;}
+    .sa-login-logo{width:60px;height:60px;background:rgba(255,255,255,0.15);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:1.8rem;}
+    .sa-login-header h1{margin:0;font-size:1.3rem;}
+    .sa-login-header p{margin:6px 0 0;font-size:0.8rem;opacity:0.85;}
+    .sa-login-body{padding:28px 30px 32px;}
+    .input-group{margin-bottom:14px;}
+    .input-group label{display:block;font-size:0.72rem;font-weight:800;color:var(--grey);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.3px;}
+    .input-group input,.input-group select,.input-group textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.92rem;font-family:'Nunito',sans-serif;color:var(--dark);background:#fff;outline:none;transition:border-color 0.2s;}
+    .input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:var(--primary);}
+    .pass-wrapper{position:relative;}
+    .toggle-pass{position:absolute;right:14px;top:38px;font-size:0.68rem;font-weight:800;color:var(--primary);cursor:pointer;user-select:none;}
+    .error-msg{color:#dc2626;font-size:0.7rem;margin-top:4px;display:none;font-weight:700;}
+    button{width:100%;padding:13px;border:none;border-radius:var(--radius-sm);background:var(--primary);color:white;font-weight:800;font-size:0.92rem;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;margin-top:4px;}
+    button:hover{background:var(--primary-dark);transform:translateY(-1px);}
+    #sa-login-err{color:#dc2626;font-size:0.82rem;text-align:center;margin-top:12px;display:none;font-weight:800;background:#fef2f2;padding:10px;border-radius:8px;}
+    .btn-danger{background:#dc2626;}.btn-danger:hover{background:#b91c1c;}
+    .btn-secondary-sm{background:#f1f5f9;color:var(--dark);border:1.5px solid var(--border);font-size:0.82rem;}
+    .btn-secondary-sm:hover{background:#e2e8f0;transform:none;}
+
+    /* ===== TOPBAR / DASHBOARD ===== */
+    #sa-dash{display:none;}
+    .sa-topbar{background:linear-gradient(135deg,#4c1d95,#6d28d9);color:white;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(109,40,217,0.2);position:sticky;top:0;z-index:100;gap:10px;flex-wrap:wrap;}
+    .sa-topbar .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1rem;}
+    .sa-topbar .brand-icon{width:34px;height:34px;background:rgba(255,255,255,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+    .sa-topbar-actions{display:flex;gap:8px;align-items:center;}
+    .sa-topbar-btn{width:auto;padding:8px 14px;background:rgba(255,255,255,0.15);margin:0;font-size:0.75rem;border:1px solid rgba(255,255,255,0.2);}
+    .sa-topbar-btn:hover{background:rgba(255,255,255,0.25);transform:none;}
+
+    .container{max-width:1000px;margin:auto;padding:20px 16px 60px;}
+    .panel{background:var(--bg2);border-radius:var(--radius);padding:22px;box-shadow:var(--card-shadow);margin-bottom:20px;}
+    .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:20px;}
+    .stat-card{background:var(--bg2);border-radius:14px;padding:16px;box-shadow:var(--card-shadow);text-align:center;}
+    .stat-card .num{font-size:1.6rem;font-weight:900;color:var(--primary);}
+    .stat-card .lbl{font-size:0.7rem;color:var(--grey);font-weight:800;text-transform:uppercase;margin-top:4px;}
+
+    /* Tabs for dashboard sections */
+    .sa-dash-tabs{display:flex;gap:0;margin-bottom:20px;background:var(--bg2);border-radius:14px;box-shadow:var(--card-shadow);overflow:hidden;}
+    .sa-dash-tab{flex:1;padding:14px 10px;text-align:center;font-size:0.78rem;font-weight:800;cursor:pointer;color:var(--grey);border-bottom:3px solid transparent;transition:all 0.2s;}
+    .sa-dash-tab:hover{color:var(--primary);background:var(--primary-light);}
+    .sa-dash-tab.active{color:var(--primary);border-bottom-color:var(--primary);background:var(--primary-light);}
+    .sa-dash-panel{display:none;}
+    .sa-dash-panel.active{display:block;}
+
+    /* Search + filter */
+    .search-container input{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:0.9rem;font-family:'Nunito',sans-serif;outline:none;}
+    .search-container input:focus{border-color:var(--primary);}
+    .filter-tabs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px;}
+    .filter-tab{padding:7px 14px;border:1.5px solid var(--border);border-radius:20px;font-size:0.75rem;font-weight:700;color:var(--grey);cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+    .filter-tab.active{background:var(--primary);color:white;border-color:var(--primary);}
+    .filter-tab:hover:not(.active){border-color:var(--primary);color:var(--primary);}
+
+    /* Badges */
+    .ticket-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;}
+    .badge-open{background:#dbeafe;color:#1d4ed8;}
+    .badge-working{background:#fef9c3;color:#854d0e;}
+    .badge-waiting{background:#fce7f3;color:#9d174d;}
+    .badge-resolved{background:#dcfce7;color:#15803d;}
+    .badge-closed{background:#e2e8f0;color:#475569;}
+    .badge-transferred{background:#fdf4ff;color:#7c3aed;}
+
+    /* Cards */
+    .ticket-card{background:white;padding:16px;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);border:1px solid var(--border);border-left:5px solid var(--primary);cursor:pointer;transition:transform 0.15s;}
+    .ticket-card:hover{transform:translateY(-2px);}
+    .ticket-card.status-open{border-left-color:#2563eb;}
+    .ticket-card.status-working{border-left-color:#f59e0b;}
+    .ticket-card.status-waiting{border-left-color:#ec4899;}
+    .ticket-card.status-resolved{border-left-color:#16a34a;}
+    .ticket-card.status-closed{border-left-color:#94a3b8;}
+    .ticket-card.status-transferred{border-left-color:#7c3aed;}
+    .notif-dot{display:inline-block;width:8px;height:8px;background:#dc2626;border-radius:50%;margin-left:5px;vertical-align:middle;}
+
+    /* File upload */
+    .file-upload-area{border:2px dashed #cbd5e1;border-radius:var(--radius-sm);padding:16px;text-align:center;cursor:pointer;transition:all 0.2s;background:#f8fafc;color:var(--grey);font-size:0.8rem;}
+    .file-upload-area:hover{border-color:var(--primary);background:var(--primary-light);color:var(--primary);}
+    .file-upload-area input[type="file"]{display:none;}
+    .attached-file-preview{display:flex;align-items:center;gap:8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 10px;font-size:0.78rem;}
+    .remove-file{width:auto;background:none;color:#dc2626;font-size:1rem;padding:0 4px;margin:0;}
+    .remove-file:hover{background:none;transform:none;}
+
+    /* Ticket modal */
+    #sa-ticket-modal,#sa-transfer-modal{display:none;position:fixed;z-index:6000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);overflow-y:auto;padding:20px;box-sizing:border-box;backdrop-filter:blur(4px);}
+    #sa-ticket-modal.modal-open,#sa-transfer-modal.modal-open{display:block;}
+    .ticket-detail-inner{background:white;border-radius:20px;width:100%;max-width:560px;margin:20px auto;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.25);animation:card-in 0.3s ease both;}
+    .ticket-detail-header{background:linear-gradient(135deg,#4c1d95,#6d28d9);padding:16px 18px;color:white;}
+    .ticket-detail-header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;}
+    .ticket-detail-header-top h3{margin:0;font-size:1rem;flex:1;min-width:0;word-break:break-all;}
+    .ticket-detail-close-btn{background:rgba(255,255,255,0.15)!important;border:1px solid rgba(255,255,255,0.2)!important;color:white!important;padding:6px 14px!important;font-size:0.75rem!important;border-radius:8px!important;width:auto!important;margin:0!important;flex-shrink:0;}
+    .ticket-detail-close-btn:hover{background:rgba(255,255,255,0.25)!important;transform:none!important;}
+    .ticket-detail-header-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+    .td-cat{font-size:0.75rem;opacity:0.7;}
+    .ticket-detail-body{padding:20px;overflow-y:auto;}
+    .chat-messages{margin-bottom:15px;}
+    .chat-msg{padding:10px 14px;border-radius:12px;margin-bottom:8px;max-width:85%;font-size:0.82rem;line-height:1.5;}
+    .chat-msg.dev{background:#f5f3ff;border:1px solid #ddd6fe;margin-left:auto;text-align:right;border-radius:12px 12px 0 12px;}
+    .chat-msg.adminraiser,.chat-msg.admin,.chat-msg.student{background:#f8fafc;border:1px solid var(--border);margin-right:auto;border-radius:12px 12px 12px 0;}
+    .chat-msg .msg-meta{font-size:0.65rem;color:#94a3b8;margin-top:4px;}
+    .chat-msg.dev .msg-meta{text-align:right;}
+    .timeline-item{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;}
+    .timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--primary);margin-top:4px;flex-shrink:0;}
+    .timeline-text{font-size:0.75rem;color:var(--grey);}
+    .empty-state{text-align:center;color:var(--grey);font-size:0.85rem;padding:30px 0;}
+    .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:8px;}
+    .section-header h2{margin:0;font-size:1.1rem;}
+
+    /* Password change / forgot */
+    .sa-modal{display:none;position:fixed;z-index:7000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);overflow-y:auto;padding:20px;box-sizing:border-box;backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;}
+    .sa-modal.open{display:flex;}
+    .sa-modal-card{background:white;border-radius:var(--radius);width:100%;max-width:420px;margin:30px auto;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,0.2);animation:card-in 0.3s ease both;}
+    .sa-modal-header{background:linear-gradient(135deg,#4c1d95,#6d28d9);padding:18px 22px;color:white;display:flex;justify-content:space-between;align-items:center;}
+    .sa-modal-header h3{margin:0;font-size:1rem;font-family:'Sora',sans-serif;}
+    .sa-modal-body{padding:22px;}
+    .cp-success-msg{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:14px;border-radius:10px;font-size:0.85rem;font-weight:700;text-align:center;display:none;}
+    .pwd-rules{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;margin:10px 0;}
+    .pwd-rule{font-size:0.75rem;color:var(--grey);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+    .pwd-rule:last-child{margin-bottom:0;}
+    .rule-icon{font-size:0.8rem;width:14px;}
+    .pwd-rule.ok{color:#16a34a;}.pwd-rule.ok .rule-icon{color:#16a34a;}
+    .pwd-rule.fail{color:#dc2626;}.pwd-rule.fail .rule-icon{color:#dc2626;}
+    .fp-step-indicator{display:flex;align-items:center;margin-bottom:20px;}
+    .fp-step-dot{width:28px;height:28px;border-radius:50%;background:#e2e8f0;color:var(--grey);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;flex-shrink:0;}
+    .fp-step-dot.active{background:#6d28d9;color:white;}
+    .fp-step-dot.done{background:#16a34a;color:white;}
+    .fp-step-line{flex:1;height:2px;background:#e2e8f0;}
+    .fp-step-line.done{background:#16a34a;}
+    .fp-step-titles{display:flex;justify-content:space-between;margin-top:4px;margin-bottom:16px;}
+    .fp-step-title{font-size:0.65rem;font-weight:800;color:var(--grey);text-align:center;flex:1;}
+
+    /* Security code */
+    .sc-code-box{background:#1e293b;border-radius:12px;padding:20px;text-align:center;margin:12px 0;}
+    .sc-code-value{font-size:1.8rem;font-weight:900;letter-spacing:6px;color:#a78bfa;font-family:monospace;}
+    .sc-code-hidden{filter:blur(8px);user-select:none;}
+    .sc-code-visible{filter:none;}
+
+    .transfer-badge{background:#fdf4ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px;margin-top:10px;font-size:0.8rem;color:#7c3aed;font-weight:700;display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap;}
+
+    @media(max-width:480px){
+        .sa-login-body{padding:22px 20px 26px;}
+        .sa-login-header{padding:24px 20px 22px;}
+        .sa-dash-tabs{flex-direction:column;}
+        .sa-dash-tab{border-bottom:1px solid var(--border);border-right:3px solid transparent;}
+        .sa-dash-tab.active{border-right-color:var(--primary);border-bottom-color:var(--border);}
+    }
+</style>
+</head>
+<body>
+
+<!-- ===== SUPER ADMIN LOGIN ===== -->
+<div id="sa-login-sec">
+    <div class="sa-login-card">
+        <div class="sa-login-header">
+            <div class="sa-login-logo">🛡️</div>
+            <h1>Super Admin Console</h1>
+            <p>Samarthak — Developer Support Desk</p>
+        </div>
+        <div class="sa-login-body">
+            <div class="input-group">
+                <label>Super Admin ID</label>
+                <input type="text" id="sa-id" placeholder="Enter Super Admin ID" oninput="hideSaErr('err-sa-id')">
+                <div class="error-msg" id="err-sa-id">Super Admin ID is required</div>
+            </div>
+            <div class="input-group pass-wrapper">
+                <label>Password</label>
+                <input type="password" id="sa-pass" placeholder="Enter password" oninput="hideSaErr('err-sa-pass')">
+                <span class="toggle-pass" onclick="togglePass('sa-pass',this)">SHOW</span>
+                <div class="error-msg" id="err-sa-pass">Password is required</div>
+            </div>
+            <button onclick="handleSaLogin()">Login to Console →</button>
+            <button class="btn-danger" onclick="openSaForgotPassword()" style="margin-top:8px;font-size:0.82rem;">🔒 Forgot Password?</button>
+            <div id="sa-login-err"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SUPER ADMIN DASHBOARD ===== -->
+<div id="sa-dash">
+    <div class="sa-topbar">
+        <div class="brand"><div class="brand-icon">🛡️</div> Super Admin Console</div>
+        <div class="sa-topbar-actions">
+            <button class="sa-topbar-btn" onclick="openSaChangePassword()">🔑 Change Password</button>
+            <button class="sa-topbar-btn" onclick="openSaSecurityCode()">🛡 Security Code</button>
+            <button class="sa-topbar-btn btn-danger" onclick="saLogout()" style="border-color:rgba(255,255,255,0.3);">Logout</button>
+        </div>
+    </div>
+    <div class="container">
+        <div class="stats-row" id="sa-stats-row"></div>
+
+        <div class="sa-dash-tabs">
+            <div class="sa-dash-tab active" onclick="switchSaTab('sa-panel-admin',this)">🎫 Admin Dev Tickets <span id="sa-admin-tab-dot" style="display:none;" class="notif-dot"></span></div>
+            <div class="sa-dash-tab" onclick="switchSaTab('sa-panel-transferred',this)">🔄 Transferred Student Tickets <span id="sa-transfer-tab-dot" style="display:none;" class="notif-dot"></span></div>
+        </div>
+
+        <!-- PANEL 1: Admin → Developer Tickets -->
+        <div id="sa-panel-admin" class="sa-dash-panel active">
+            <div class="panel">
+                <div class="section-header">
+                    <h2>🎫 Admin Support Tickets</h2>
+                    <div id="sa-new-ticket-notif" style="display:none;" class="notif-dot"></div>
+                </div>
+                <div class="search-container" style="margin-bottom:15px;">
+                    <input type="text" id="sa-ticket-search" onkeyup="renderSaTickets()" placeholder="🔍 Search by Ticket ID, Admin ID, Category...">
+                    <div class="filter-tabs">
+                        <div class="filter-tab active" onclick="setSaFilter('all',this)">All</div>
+                        <div class="filter-tab" onclick="setSaFilter('Open',this)">Open</div>
+                        <div class="filter-tab" onclick="setSaFilter('Working',this)">Working</div>
+                        <div class="filter-tab" onclick="setSaFilter('Waiting for Admin Reply',this)">Waiting</div>
+                        <div class="filter-tab" onclick="setSaFilter('Resolved',this)">Resolved</div>
+                        <div class="filter-tab" onclick="setSaFilter('Closed',this)">Closed</div>
+                    </div>
+                </div>
+                <div id="sa-tickets-list"></div>
+            </div>
+        </div>
+
+        <!-- PANEL 2: Transferred Student Tickets -->
+        <div id="sa-panel-transferred" class="sa-dash-panel">
+            <div class="panel">
+                <div class="section-header">
+                    <h2>🔄 Transferred Student Tickets</h2>
+                    <div id="sa-transfer-notif" style="display:none;" class="notif-dot"></div>
+                </div>
+                <p style="font-size:0.78rem;color:var(--grey);margin:0 0 15px;">These are student tickets that an Admin has escalated to the Developer for resolution.</p>
+                <div class="search-container" style="margin-bottom:15px;">
+                    <input type="text" id="sa-transfer-search" onkeyup="renderSaTransferredTickets()" placeholder="🔍 Search by Ticket ID, Student Reg No, Category...">
+                    <div class="filter-tabs" id="sa-transfer-filter-tabs">
+                        <div class="filter-tab active" onclick="setSaTransferFilter('all',this)">All</div>
+                        <div class="filter-tab" onclick="setSaTransferFilter('Open',this)">Open</div>
+                        <div class="filter-tab" onclick="setSaTransferFilter('Working',this)">Working</div>
+                        <div class="filter-tab" onclick="setSaTransferFilter('Closed',this)">Closed</div>
+                    </div>
+                </div>
+                <div id="sa-transferred-list"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TICKET DETAIL MODAL (Admin Dev Tickets) ===== -->
+<div id="sa-ticket-modal">
+    <div class="ticket-detail-inner">
+        <div class="ticket-detail-header">
+            <div class="ticket-detail-header-top">
+                <h3 id="sa-td-ticket-id">Ticket #</h3>
+                <button class="ticket-detail-close-btn" onclick="closeSaTicketModal()">✕ Close</button>
+            </div>
+            <div class="ticket-detail-header-bottom">
+                <div class="td-cat" id="sa-td-category"></div>
+                <span id="sa-td-status-badge" class="ticket-badge badge-open">Open</span>
+            </div>
+        </div>
+        <div class="ticket-detail-body" id="sa-ticket-detail-body"></div>
+    </div>
+</div>
+
+<!-- ===== TRANSFER TICKET DETAIL MODAL ===== -->
+<div id="sa-transfer-modal">
+    <div class="ticket-detail-inner">
+        <div class="ticket-detail-header" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);">
+            <div class="ticket-detail-header-top">
+                <h3 id="sa-tr-ticket-id">Ticket #</h3>
+                <button class="ticket-detail-close-btn" onclick="closeSaTransferModal()">✕ Close</button>
+            </div>
+            <div class="ticket-detail-header-bottom">
+                <div class="td-cat" id="sa-tr-category"></div>
+                <span class="ticket-badge badge-transferred">🔄 Transferred</span>
+            </div>
+        </div>
+        <div class="ticket-detail-body" id="sa-transfer-detail-body"></div>
+    </div>
+</div>
+
+<!-- ===== CHANGE PASSWORD MODAL ===== -->
+<div id="sa-cp-modal" class="sa-modal">
+    <div class="sa-modal-card">
+        <div class="sa-modal-header">
+            <h3>🔑 Change Password</h3>
+            <button class="ticket-detail-close-btn" onclick="closeSaChangePassword()">✕ Close</button>
+        </div>
+        <div class="sa-modal-body">
+            <div class="cp-success-msg" id="sa-cp-success">✅ Password changed successfully!</div>
+            <div id="sa-cp-form">
+                <div class="input-group pass-wrapper">
+                    <label>Current Password</label>
+                    <input type="password" id="sa-cp-current" placeholder="Enter current password" oninput="hideSaErr('err-sa-cp-current')">
+                    <span class="toggle-pass" onclick="togglePass('sa-cp-current',this)">SHOW</span>
+                    <div class="error-msg" id="err-sa-cp-current">Current password is incorrect</div>
+                </div>
+                <div class="input-group pass-wrapper">
+                    <label>New Password</label>
+                    <input type="password" id="sa-cp-new" placeholder="Enter new password" oninput="hideSaErr('err-sa-cp-new');checkSaPwdRules()">
+                    <span class="toggle-pass" onclick="togglePass('sa-cp-new',this)">SHOW</span>
+                    <div class="error-msg" id="err-sa-cp-new">Password does not meet requirements</div>
+                </div>
+                <div class="pwd-rules" id="sa-pwd-rules">
+                    <div class="pwd-rule" id="sa-rule-len"><span class="rule-icon">○</span> Minimum 8 characters</div>
+                    <div class="pwd-rule" id="sa-rule-upper"><span class="rule-icon">○</span> At least one uppercase letter</div>
+                    <div class="pwd-rule" id="sa-rule-lower"><span class="rule-icon">○</span> At least one lowercase letter</div>
+                    <div class="pwd-rule" id="sa-rule-special"><span class="rule-icon">○</span> At least one special character</div>
+                </div>
+                <div class="input-group pass-wrapper">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="sa-cp-confirm" placeholder="Re-enter new password" oninput="hideSaErr('err-sa-cp-confirm')">
+                    <span class="toggle-pass" onclick="togglePass('sa-cp-confirm',this)">SHOW</span>
+                    <div class="error-msg" id="err-sa-cp-confirm">Passwords do not match</div>
+                </div>
+                <div id="err-sa-cp-general" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:8px;font-size:0.8rem;font-weight:800;margin-bottom:12px;text-align:center;"></div>
+                <button onclick="saveSaNewPassword()">Save New Password 🔒</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FORGOT PASSWORD MODAL ===== -->
+<div id="sa-fp-modal" class="sa-modal">
+    <div class="sa-modal-card">
+        <div class="sa-modal-header">
+            <h3>🔒 Forgot Password</h3>
+            <button class="ticket-detail-close-btn" onclick="closeSaForgotPassword()">✕ Close</button>
+        </div>
+        <div class="sa-modal-body">
+            <div class="fp-step-indicator">
+                <div class="fp-step-dot active" id="sa-fp-dot-1">1</div>
+                <div class="fp-step-line" id="sa-fp-line-1"></div>
+                <div class="fp-step-dot" id="sa-fp-dot-2">2</div>
+            </div>
+            <div class="fp-step-titles">
+                <div class="fp-step-title">Enter Admin ID</div>
+                <div class="fp-step-title">New Password</div>
+            </div>
+
+            <!-- FP Step 1 -->
+            <div id="sa-fp-step1">
+                <div class="input-group">
+                    <label>Super Admin ID</label>
+                    <input type="text" id="sa-fp-id" placeholder="Enter your Super Admin ID" oninput="hideSaErr('err-sa-fp-id')">
+                    <div class="error-msg" id="err-sa-fp-id">Please enter your Super Admin ID</div>
+                </div>
+                <div class="input-group">
+                    <label>Security Code</label>
+                    <input type="text" id="sa-fp-sec-code" placeholder="Enter 6-character Security Code" oninput="hideSaErr('err-sa-fp-sec')" maxlength="6" style="text-transform:uppercase;letter-spacing:3px;font-weight:800;font-size:1rem;">
+                    <div class="error-msg" id="err-sa-fp-sec">Please enter the 6-character security code</div>
+                </div>
+                <div id="err-sa-fp-step1-gen" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:8px;font-size:0.8rem;font-weight:800;margin-bottom:12px;text-align:center;"></div>
+                <button onclick="saFpStep1Verify()">Verify &amp; Continue →</button>
+                <button class="btn-secondary-sm" onclick="closeSaForgotPassword()" style="margin-top:8px;">← Back to Login</button>
+            </div>
+
+            <!-- FP Step 2 -->
+            <div id="sa-fp-step2" style="display:none;">
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:8px;font-size:0.78rem;font-weight:700;color:#15803d;margin-bottom:14px;">✅ Identity verified! Set your new password below.</div>
+                <div class="input-group pass-wrapper">
+                    <label>New Password</label>
+                    <input type="password" id="sa-fp-new-pass" placeholder="Enter new password" oninput="hideSaErr('err-sa-fp-new');checkSaFpPwdRules()">
+                    <span class="toggle-pass" onclick="togglePass('sa-fp-new-pass',this)">SHOW</span>
+                    <div class="error-msg" id="err-sa-fp-new">Password does not meet requirements</div>
+                </div>
+                <div class="pwd-rules">
+                    <div class="pwd-rule" id="sa-fp-rule-len"><span class="rule-icon">○</span> Minimum 8 characters</div>
+                    <div class="pwd-rule" id="sa-fp-rule-upper"><span class="rule-icon">○</span> At least one uppercase letter</div>
+                    <div class="pwd-rule" id="sa-fp-rule-lower"><span class="rule-icon">○</span> At least one lowercase letter</div>
+                    <div class="pwd-rule" id="sa-fp-rule-special"><span class="rule-icon">○</span> At least one special character</div>
+                </div>
+                <div class="input-group pass-wrapper">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="sa-fp-confirm-pass" placeholder="Re-enter new password" oninput="hideSaErr('err-sa-fp-confirm')">
+                    <span class="toggle-pass" onclick="togglePass('sa-fp-confirm-pass',this)">SHOW</span>
+                    <div class="error-msg" id="err-sa-fp-confirm">Passwords do not match</div>
+                </div>
+                <div id="err-sa-fp-step2-gen" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:8px;font-size:0.8rem;font-weight:800;margin-bottom:12px;text-align:center;"></div>
+                <button onclick="saFpStep2Save()">Save New Password 🔒</button>
+            </div>
+
+            <!-- FP Success -->
+            <div id="sa-fp-success" style="display:none;text-align:center;">
+                <div style="font-size:3rem;margin-bottom:10px;">✅</div>
+                <h3 style="color:#15803d;margin:0 0 8px;font-family:'Sora',sans-serif;">Password Reset!</h3>
+                <p style="font-size:0.82rem;color:var(--grey);">Your password has been changed successfully. Please log in with your new password.</p>
+                <button onclick="closeSaForgotPassword();" style="background:#16a34a;margin-top:10px;">Back to Login</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== SECURITY CODE MODAL ===== -->
+<div id="sa-sc-modal" class="sa-modal">
+    <div class="sa-modal-card">
+        <div class="sa-modal-header">
+            <h3>🛡️ Security Code</h3>
+            <button class="ticket-detail-close-btn" onclick="closeSaSecurityCode()">✕ Close</button>
+        </div>
+        <div class="sa-modal-body">
+            <p style="font-size:0.8rem;color:var(--grey);margin:0 0 12px;">Use this code to reset your password via "Forgot Password" on the login page. Keep it secret.</p>
+            <div class="sc-code-box">
+                <div class="sc-code-value sc-code-hidden" id="sa-sc-val">------</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button onclick="toggleSaSecCode()" style="flex:1;background:#475569;font-size:0.82rem;" id="sa-sc-toggle-btn">👁 Show Code</button>
+                <button onclick="copySaSecCode()" style="flex:1;background:#16a34a;font-size:0.82rem;">📋 Copy</button>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;margin-top:14px;font-size:0.75rem;color:#991b1b;font-weight:700;">
+                ⚠️ This code changes every time you reset your password. Save it securely.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== CREDENTIALS =====
+    // Default Super Admin ID. Password stored in Samarthak_SA_Passwords localStorage.
+    const SA_DEFAULT_ID = 'SUPERADMIN';
+    const SA_DEFAULT_PASS = 'Dev@2026'; // used only if no custom password set yet
+
+    let _loggedInSuperAdmin = null;
+    let adminTickets = [];
+    let tickets = []; // student tickets (for transferred ones)
+    let saCurrentFilter = 'all';
+    let saTransferFilter = 'all';
+    let saReplyFileData = null;
+    let _saScVisible = false;
+    let _saFpVerifiedId = null;
+
+    // ===== HELPERS =====
+    function hideSaErr(id){const el=document.getElementById(id);if(el)el.style.display='none';}
+    function showSaErr(id,msg){const el=document.getElementById(id);if(!el)return;if(msg)el.innerText=msg;el.style.display='block';}
+    function togglePass(inputId,btn){const inp=document.getElementById(inputId);if(!inp)return;if(inp.type==='password'){inp.type='text';btn.innerText='HIDE';}else{inp.type='password';btn.innerText='SHOW';}}
+    function fmtDate(d){if(!d)return'';const dt=new Date(d);return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+    function fmtTime(d){if(!d)return'';const dt=new Date(d);return dt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+    function escHtml(s){if(!s)return'';return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+    function getSaEffectivePass(){
+        const custom=JSON.parse(localStorage.getItem('Samarthak_SA_Passwords')||'{}');
+        return custom[SA_DEFAULT_ID]||SA_DEFAULT_PASS;
+    }
+    function getSaSecCode(){
+        let stored=JSON.parse(localStorage.getItem('Samarthak_SA_SecurityCode')||'null');
+        if(!stored||stored.used){
+            const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+            stored={code,used:false};
+            localStorage.setItem('Samarthak_SA_SecurityCode',JSON.stringify(stored));
+        }
+        return stored.code;
+    }
+
+    // ===== LOGIN =====
+    function handleSaLogin(){
+        const id=document.getElementById('sa-id').value.trim();
+        const pass=document.getElementById('sa-pass').value;
+        document.querySelectorAll('#sa-login-sec .error-msg').forEach(e=>e.style.display='none');
+        const errDiv=document.getElementById('sa-login-err');errDiv.style.display='none';
+        if(!id){showSaErr('err-sa-id');return;}
+        if(!pass){showSaErr('err-sa-pass');return;}
+        if(id.toUpperCase()!==SA_DEFAULT_ID||pass!==getSaEffectivePass()){
+            errDiv.style.display='block';errDiv.innerText='❌ Invalid Super Admin ID or Password';return;
+        }
+        _loggedInSuperAdmin=SA_DEFAULT_ID;
+        document.getElementById('sa-login-sec').style.display='none';
+        document.getElementById('sa-dash').style.display='block';
+        loadAllData();renderSaTickets();renderSaTransferredTickets();renderSaStats();
+    }
+    function saLogout(){
+        _loggedInSuperAdmin=null;
+        document.getElementById('sa-dash').style.display='none';
+        document.getElementById('sa-login-sec').style.display='flex';
+        document.getElementById('sa-id').value='';
+        document.getElementById('sa-pass').value='';
+        document.getElementById('sa-login-err').style.display='none';
+    }
+
+    // ===== DATA =====
+    function loadAllData(){
+        const raw=localStorage.getItem('Samarthak_DB');
+        if(!raw){adminTickets=[];tickets=[];return;}
+        try{const data=JSON.parse(raw);adminTickets=data.adminTickets||[];tickets=data.tickets||[];}
+        catch(e){adminTickets=[];tickets=[];}
+    }
+    function persistAdminTickets(){
+        const raw=localStorage.getItem('Samarthak_DB');
+        let data={};try{data=raw?JSON.parse(raw):{};}catch(e){data={};}
+        data.adminTickets=adminTickets;
+        localStorage.setItem('Samarthak_DB',JSON.stringify(data));
+    }
+    function persistAllTickets(){
+        const raw=localStorage.getItem('Samarthak_DB');
+        let data={};try{data=raw?JSON.parse(raw):{};}catch(e){data={};}
+        data.adminTickets=adminTickets;data.tickets=tickets;
+        localStorage.setItem('Samarthak_DB',JSON.stringify(data));
+    }
+
+    // ===== TABS =====
+    function switchSaTab(panelId,el){
+        document.querySelectorAll('.sa-dash-panel').forEach(p=>p.classList.remove('active'));
+        document.querySelectorAll('.sa-dash-tab').forEach(t=>t.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+        el.classList.add('active');
+        if(panelId==='sa-panel-transferred')renderSaTransferredTickets();
+        else renderSaTickets();
+    }
+
+    // ===== STATS =====
+    function renderSaStats(){
+        const total=adminTickets.length;
+        const open=adminTickets.filter(t=>t.status==='Open').length;
+        const working=adminTickets.filter(t=>t.status==='Working').length;
+        const resolved=adminTickets.filter(t=>t.status==='Resolved'||t.status==='Closed').length;
+        const transferred=tickets.filter(t=>t.transferredToDev).length;
+        document.getElementById('sa-stats-row').innerHTML=`
+            <div class="stat-card"><div class="num">${total}</div><div class="lbl">Dev Tickets</div></div>
+            <div class="stat-card"><div class="num" style="color:#2563eb;">${open}</div><div class="lbl">Open</div></div>
+            <div class="stat-card"><div class="num" style="color:#d97706;">${working}</div><div class="lbl">Working</div></div>
+            <div class="stat-card"><div class="num" style="color:#16a34a;">${resolved}</div><div class="lbl">Resolved</div></div>
+            <div class="stat-card"><div class="num" style="color:#7c3aed;">${transferred}</div><div class="lbl">Transferred</div></div>`;
+    }
+
+    // ===== ADMIN DEV TICKETS =====
+    function setSaFilter(s,el){saCurrentFilter=s;document.querySelectorAll('#sa-panel-admin .filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderSaTickets();}
+    function renderSaTickets(){
+        loadAllData();
+        const listEl=document.getElementById('sa-tickets-list');
+        const q=(document.getElementById('sa-ticket-search').value||'').toLowerCase();
+        let filtered=adminTickets.filter(t=>{
+            const mf=saCurrentFilter==='all'||t.status===saCurrentFilter;
+            const sf=!q||t.id.toLowerCase().includes(q)||(t.adminId||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q);
+            return mf&&sf;
+        }).sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt));
+        const statusMap={'Open':'badge-open','Working':'badge-working','Waiting for Admin Reply':'badge-waiting','Resolved':'badge-resolved','Closed':'badge-closed'};
+        const sClassMap={'Open':'open','Working':'working','Waiting for Admin Reply':'waiting','Resolved':'resolved','Closed':'closed'};
+        updateSaNotifs();
+        if(!filtered.length){listEl.innerHTML='<div class="empty-state">No tickets found.</div>';return;}
+        listEl.innerHTML='';
+        filtered.forEach(t=>{
+            const card=document.createElement('div');card.className='ticket-card status-'+(sClassMap[t.status]||'open');
+            card.onclick=()=>openSaTicketModal(t.id);
+            card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div><div style="font-weight:800;font-size:0.85rem;">${escHtml(t.id)} ${!t.devRead?'<span class="notif-dot"></span>':''}</div>
+                <div style="font-size:0.75rem;color:var(--grey);margin-top:3px;">👤 Admin ID: ${escHtml(t.adminId)} · ${escHtml(t.category)}</div></div>
+                <span class="ticket-badge ${statusMap[t.status]||'badge-open'}">${t.status}</span></div>
+                <div style="font-size:0.8rem;color:var(--dark);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(t.description)}</div>
+                <div style="font-size:0.65rem;color:#94a3b8;margin-top:6px;">Updated: ${fmtDate(t.updatedAt)} ${fmtTime(t.updatedAt)}</div>`;
+            listEl.appendChild(card);
+        });
+        renderSaStats();
+    }
+    function updateSaNotifs(){
+        const unread=adminTickets.filter(t=>!t.devRead);
+        const dot=document.getElementById('sa-new-ticket-notif');if(dot)dot.style.display=unread.length?'inline-block':'none';
+        const tabDot=document.getElementById('sa-admin-tab-dot');if(tabDot)tabDot.style.display=unread.length?'inline-block':'none';
+        const tDot=tickets.filter(t=>t.transferredToDev&&!t.saRead).length;
+        const trDot=document.getElementById('sa-transfer-tab-dot');if(trDot)trDot.style.display=tDot?'inline-block':'none';
+    }
+
+    // ===== OPEN ADMIN TICKET MODAL =====
+    function openSaTicketModal(ticketId){
+        loadAllData();
+        const t=adminTickets.find(x=>x.id===ticketId);if(!t)return;
+        t.devRead=true;persistAdminTickets();
+        document.getElementById('sa-td-ticket-id').innerText=t.id;
+        document.getElementById('sa-td-category').innerText=t.category+' · Admin: '+t.adminId;
+        const statusMap={'Open':'badge-open','Working':'badge-working','Waiting for Admin Reply':'badge-waiting','Resolved':'badge-resolved','Closed':'badge-closed'};
+        const sb=document.getElementById('sa-td-status-badge');sb.className='ticket-badge '+(statusMap[t.status]||'badge-open');sb.innerText=t.status;
+        const body=document.getElementById('sa-ticket-detail-body');
+        let html=`<div style="background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:15px;margin-bottom:15px;margin-top:10px;">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:6px;text-transform:uppercase;">Issue Description</div>
+            <div style="font-size:0.85rem;color:var(--dark);line-height:1.6;">${escHtml(t.description)}</div>
+            ${t.file?`<div style="margin-top:10px;"><a href="${t.file.data}" download="${escHtml(t.file.name)}" style="color:var(--primary);font-size:0.75rem;font-weight:700;text-decoration:none;">📎 ${escHtml(t.file.name)}</a></div>`:''}
+            <div style="font-size:0.65rem;color:#94a3b8;margin-top:6px;">Submitted: ${fmtDate(t.createdAt)} ${fmtTime(t.createdAt)}</div></div>`;
+        if(t.timeline&&t.timeline.length){
+            html+=`<div style="margin-bottom:15px;"><div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:8px;text-transform:uppercase;">Timeline</div>
+            ${t.timeline.map(tl=>`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-text">${escHtml(tl.action)} <span style="color:#94a3b8;">— ${fmtDate(tl.time)} ${fmtTime(tl.time)}</span></div></div>`).join('')}</div>`;
+        }
+        if(t.messages&&t.messages.length){
+            html+=`<div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:8px;text-transform:uppercase;">Conversation</div><div class="chat-messages">`;
+            t.messages.forEach(m=>{const isDev=m.by==='dev';html+=`<div class="chat-msg ${isDev?'dev':'adminraiser'}"><div>${escHtml(m.text)}</div>${m.file?`<div style="margin-top:5px;"><a href="${m.file.data}" download="${escHtml(m.file.name)}" style="color:${isDev?'#6d28d9':'#475569'};font-size:0.7rem;text-decoration:none;">📎 ${escHtml(m.file.name)}</a></div>`:''}<div class="msg-meta">${isDev?'🛡️ You (Developer)':'👤 Admin'} · ${fmtDate(m.time)} ${fmtTime(m.time)}</div></div>`;});
+            html+=`</div>`;
+        }
+        if(t.feedback){
+            html+=`<div style="margin-bottom:15px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;">
+                <div style="font-size:0.68rem;font-weight:800;color:#92400e;margin-bottom:6px;text-transform:uppercase;">📝 Admin Feedback</div>
+                <div style="font-size:1rem;margin-bottom:4px;">${'⭐'.repeat(t.feedback.rating)}${'☆'.repeat(5-t.feedback.rating)} <span style="font-size:0.75rem;color:var(--grey);font-weight:700;">(${t.feedback.rating}/5)</span></div>
+                ${t.feedback.comment?`<div style="font-size:0.82rem;color:var(--dark);">${escHtml(t.feedback.comment)}</div>`:''}
+                <div style="font-size:0.65rem;color:#94a3b8;margin-top:4px;">${fmtDate(t.feedback.time)} ${fmtTime(t.feedback.time)}</div></div>`;
+        }
+        html+=`<hr style="border:0;border-top:1px solid var(--border);margin:15px 0;">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:8px;text-transform:uppercase;">Reply to Admin</div>
+            <textarea id="sa-reply-text" rows="3" placeholder="Type your reply..." style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:0.88rem;margin-bottom:8px;"></textarea>
+            <div class="file-upload-area" onclick="document.getElementById('sa-reply-file').click()" style="margin-bottom:8px;">📎 Attach File (optional)<input type="file" id="sa-reply-file" accept=".pdf,.jpg,.jpeg,.png" onchange="handleSaReplyFile(this)"></div>
+            <div id="sa-reply-file-preview" class="attached-file-preview" style="display:none;margin-bottom:8px;"><span>📄</span><span id="sa-reply-file-name" style="flex:1;"></span><button class="remove-file" onclick="removeSaReplyFile()">✕</button></div>
+            <div class="error-msg" id="err-sa-reply" style="margin-bottom:8px;">Please type a reply before sending</div>
+            <button onclick="submitSaReply('${escHtml(t.id)}')" style="background:#10b981;">Send Reply</button>
+            <div style="margin-top:16px;">
+            <label style="font-size:0.7rem;font-weight:800;color:var(--grey);">CHANGE TICKET STATUS</label>
+            <select id="sa-status-change" style="width:100%;margin-top:5px;padding:11px 12px;font-size:0.88rem;border:1.5px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;">
+                <option value="Open" ${t.status==='Open'?'selected':''}>Open</option>
+                <option value="Working" ${t.status==='Working'?'selected':''}>Working</option>
+                <option value="Waiting for Admin Reply" ${t.status==='Waiting for Admin Reply'?'selected':''}>Waiting for Admin Reply</option>
+                <option value="Resolved" ${t.status==='Resolved'?'selected':''}>Resolved</option>
+                <option value="Closed" ${t.status==='Closed'?'selected':''}>Closed</option>
+            </select>
+            <button onclick="changeSaTicketStatus('${escHtml(t.id)}')" style="background:#6d28d9;margin-top:8px;">Update Status</button></div>`;
+        body.innerHTML=html;document.getElementById('sa-ticket-modal').classList.add('modal-open');renderSaTickets();
+    }
+    function closeSaTicketModal(){document.getElementById('sa-ticket-modal').classList.remove('modal-open');saReplyFileData=null;renderSaTickets();}
+    function handleSaReplyFile(input){
+        if(!input.files||!input.files[0])return;
+        const file=input.files[0];
+        if(!['application/pdf','image/jpeg','image/jpg','image/png'].includes(file.type)){alert('Only PDF, JPG, PNG allowed');input.value='';return;}
+        if(file.size>10*1024*1024){alert('File must be under 10MB');input.value='';return;}
+        const reader=new FileReader();
+        reader.onload=e=>{saReplyFileData={name:file.name,type:file.type,data:e.target.result};document.getElementById('sa-reply-file-name').innerText=file.name;document.getElementById('sa-reply-file-preview').style.display='flex';};
+        reader.readAsDataURL(file);
+    }
+    function removeSaReplyFile(){saReplyFileData=null;document.getElementById('sa-reply-file').value='';document.getElementById('sa-reply-file-preview').style.display='none';}
+    function submitSaReply(ticketId){
+        const text=document.getElementById('sa-reply-text').value.trim();
+        if(!text){document.getElementById('err-sa-reply').style.display='block';return;}
+        document.getElementById('err-sa-reply').style.display='none';
+        loadAllData();const t=adminTickets.find(x=>x.id===ticketId);if(!t)return;
+        t.messages=t.messages||[];t.messages.push({by:'dev',text,file:saReplyFileData,time:new Date().toISOString()});
+        t.timeline=t.timeline||[];t.timeline.push({action:'Developer replied',time:new Date().toISOString(),by:'Developer'});
+        t.updatedAt=new Date().toISOString();t.adminRead=false;t.devRead=true;
+        if(t.status==='Open')t.status='Working';
+        saReplyFileData=null;persistAdminTickets();openSaTicketModal(ticketId);
+    }
+    function changeSaTicketStatus(ticketId){
+        const ns=document.getElementById('sa-status-change').value;
+        loadAllData();const t=adminTickets.find(x=>x.id===ticketId);if(!t)return;
+        const old=t.status;t.status=ns;t.updatedAt=new Date().toISOString();t.adminRead=false;
+        if((ns==='Closed'||ns==='Resolved')&&old!==ns)t.closedAt=new Date().toISOString();
+        t.timeline=t.timeline||[];t.timeline.push({action:`Status changed to "${ns}"`,time:new Date().toISOString(),by:'Developer'});
+        persistAdminTickets();openSaTicketModal(ticketId);
+    }
+
+    // ===== TRANSFERRED STUDENT TICKETS =====
+    function setSaTransferFilter(s,el){saTransferFilter=s;document.querySelectorAll('#sa-transfer-filter-tabs .filter-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderSaTransferredTickets();}
+    function renderSaTransferredTickets(){
+        loadAllData();
+        const listEl=document.getElementById('sa-transferred-list');
+        const q=(document.getElementById('sa-transfer-search').value||'').toLowerCase();
+        let filtered=tickets.filter(t=>t.transferredToDev).filter(t=>{
+            const mf=saTransferFilter==='all'||t.status===saTransferFilter;
+            const sf=!q||t.id.toLowerCase().includes(q)||(t.regNo||'').toLowerCase().includes(q)||(t.category||'').toLowerCase().includes(q)||(t.name||'').toLowerCase().includes(q);
+            return mf&&sf;
+        }).sort((a,b)=>new Date(b.transferredAt||b.updatedAt)-new Date(a.transferredAt||a.updatedAt));
+        updateSaNotifs();
+        if(!filtered.length){listEl.innerHTML='<div class="empty-state">No transferred tickets yet.</div>';return;}
+        const sClassMap={'Open':'open','Working':'working','Closed':'closed'};
+        listEl.innerHTML='';
+        filtered.forEach(t=>{
+            const card=document.createElement('div');card.className='ticket-card status-transferred';
+            card.onclick=()=>openSaTransferModal(t.id);
+            const unread=!t.saRead;
+            card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div><div style="font-weight:800;font-size:0.85rem;">${escHtml(t.id)} ${unread?'<span class="notif-dot"></span>':''}</div>
+                <div style="font-size:0.75rem;color:var(--grey);margin-top:3px;">👤 ${escHtml(t.name||'')} · REG${escHtml(t.regNo||'')} · ${escHtml(t.category||'')}</div></div>
+                <span class="ticket-badge badge-transferred">🔄 Transferred</span></div>
+                <div style="font-size:0.8rem;color:var(--dark);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(t.description||'')}</div>
+                <div style="font-size:0.65rem;color:#94a3b8;margin-top:6px;">Transferred: ${fmtDate(t.transferredAt)} ${fmtTime(t.transferredAt)}</div>`;
+            listEl.appendChild(card);
+        });
+    }
+    function openSaTransferModal(ticketId){
+        loadAllData();
+        const t=tickets.find(x=>x.id===ticketId);if(!t)return;
+        t.saRead=true;persistAllTickets();
+        document.getElementById('sa-tr-ticket-id').innerText=t.id;
+        document.getElementById('sa-tr-category').innerText=(t.category||'')+' · REG'+escHtml(t.regNo||'')+' · '+escHtml(t.name||'');
+        const body=document.getElementById('sa-transfer-detail-body');
+        let html=`<div style="background:#fdf4ff;border:1px solid #e9d5ff;border-radius:12px;padding:15px;margin-bottom:15px;margin-top:10px;">
+            <div style="font-size:0.7rem;font-weight:800;color:#7c3aed;margin-bottom:6px;text-transform:uppercase;">🔄 Transferred Student Issue</div>
+            <div style="font-size:0.85rem;color:var(--dark);line-height:1.6;">${escHtml(t.description||'')}</div>
+            ${t.file?`<div style="margin-top:10px;"><a href="${t.file.data}" download="${escHtml(t.file.name)}" style="color:var(--primary);font-size:0.75rem;font-weight:700;text-decoration:none;">📎 ${escHtml(t.file.name)}</a></div>`:''}
+            <div style="font-size:0.65rem;color:#94a3b8;margin-top:6px;">Originally submitted: ${fmtDate(t.createdAt)} ${fmtTime(t.createdAt)}<br>Transferred by Admin: ${fmtDate(t.transferredAt)} ${fmtTime(t.transferredAt)}</div></div>`;
+        if(t.timeline&&t.timeline.length){
+            html+=`<div style="margin-bottom:15px;"><div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:8px;text-transform:uppercase;">Timeline</div>
+            ${t.timeline.map(tl=>`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-text">${escHtml(tl.action)} <span style="color:#94a3b8;">— ${fmtDate(tl.time)} ${fmtTime(tl.time)}</span></div></div>`).join('')}</div>`;
+        }
+        if(t.messages&&t.messages.length){
+            html+=`<div style="font-size:0.7rem;font-weight:800;color:var(--grey);margin-bottom:8px;text-transform:uppercase;">Conversation (Student ↔ Admin)</div><div class="chat-messages">`;
+            t.messages.forEach(m=>{const isAdm=m.by==='admin';html+=`<div class="chat-msg ${isAdm?'admin':'student'}"><div>${escHtml(m.text)}</div>${m.file?`<div style="margin-top:5px;"><a href="${m.file.data}" download="${escHtml(m.file.name)}" style="font-size:0.7rem;text-decoration:none;">📎 ${escHtml(m.file.name)}</a></div>`:''}<div class="msg-meta">${isAdm?'👤 Admin':'🎓 Student'} · ${fmtDate(m.time)} ${fmtTime(m.time)}</div></div>`;});
+            html+=`</div>`;
+        }
+        html+=`<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px;font-size:0.78rem;color:#15803d;font-weight:700;margin-top:10px;">ℹ️ This ticket was escalated by the Admin. Resolution should be coordinated with the Admin who manages this student's account.</div>`;
+        body.innerHTML=html;
+        document.getElementById('sa-transfer-modal').classList.add('modal-open');
+        renderSaTransferredTickets();
+    }
+    function closeSaTransferModal(){document.getElementById('sa-transfer-modal').classList.remove('modal-open');renderSaTransferredTickets();}
+
+    // ===== CHANGE PASSWORD =====
+    function openSaChangePassword(){
+        ['sa-cp-current','sa-cp-new','sa-cp-confirm'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.type='password';}});
+        ['err-sa-cp-current','err-sa-cp-new','err-sa-cp-confirm','err-sa-cp-general'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+        document.getElementById('sa-cp-success').style.display='none';
+        document.getElementById('sa-cp-form').style.display='block';
+        document.querySelectorAll('#sa-cp-modal .toggle-pass').forEach(t=>t.innerText='SHOW');
+        ['sa-rule-len','sa-rule-upper','sa-rule-lower','sa-rule-special'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('ok','fail');el.querySelector('.rule-icon').innerText='○';}});
+        document.getElementById('sa-cp-modal').classList.add('open');
+    }
+    function closeSaChangePassword(){document.getElementById('sa-cp-modal').classList.remove('open');}
+    function checkSaPwdRules(){
+        const val=document.getElementById('sa-cp-new').value;
+        const rules={'sa-rule-len':val.length>=8,'sa-rule-upper':/[A-Z]/.test(val),'sa-rule-lower':/[a-z]/.test(val),'sa-rule-special':/[^A-Za-z0-9]/.test(val)};
+        Object.entries(rules).forEach(([id,ok])=>{const el=document.getElementById(id);if(!el)return;el.classList.toggle('ok',ok);el.classList.toggle('fail',val.length>0&&!ok);el.querySelector('.rule-icon').innerText=ok?'✓':(val.length>0?'✗':'○');});
+    }
+    function validateSaPass(pass){
+        if(pass.length<8)return'Minimum 8 characters required.';
+        if(!/[A-Z]/.test(pass))return'Must contain at least one uppercase letter.';
+        if(!/[a-z]/.test(pass))return'Must contain at least one lowercase letter.';
+        if(!/[^A-Za-z0-9]/.test(pass))return'Must contain at least one special character.';
+        return null;
+    }
+    function saveSaNewPassword(){
+        ['err-sa-cp-current','err-sa-cp-new','err-sa-cp-confirm','err-sa-cp-general'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+        const cur=document.getElementById('sa-cp-current').value;
+        const nw=document.getElementById('sa-cp-new').value;
+        const conf=document.getElementById('sa-cp-confirm').value;
+        if(!cur){showSaErr('err-sa-cp-current','Please enter your current password');return;}
+        const effective=getSaEffectivePass();
+        if(cur!==effective){showSaErr('err-sa-cp-current','❌ Current password is incorrect');return;}
+        const err=validateSaPass(nw);
+        if(err){showSaErr('err-sa-cp-new',err);checkSaPwdRules();return;}
+        if(nw!==conf){showSaErr('err-sa-cp-confirm','Passwords do not match');return;}
+        if(nw===cur){showSaErr('err-sa-cp-general','⚠ New password cannot be the same as the current password');return;}
+        const custom=JSON.parse(localStorage.getItem('Samarthak_SA_Passwords')||'{}');
+        custom[SA_DEFAULT_ID]=nw;localStorage.setItem('Samarthak_SA_Passwords',JSON.stringify(custom));
+        document.getElementById('sa-cp-form').style.display='none';
+        document.getElementById('sa-cp-success').style.display='block';
+        setTimeout(()=>closeSaChangePassword(),2500);
+    }
+
+    // ===== FORGOT PASSWORD =====
+    function openSaForgotPassword(){
+        _saFpVerifiedId=null;
+        document.getElementById('sa-fp-step1').style.display='block';
+        document.getElementById('sa-fp-step2').style.display='none';
+        document.getElementById('sa-fp-success').style.display='none';
+        ['sa-fp-id','sa-fp-sec-code','sa-fp-new-pass','sa-fp-confirm-pass'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';if(el.type==='password'||el.type==='text')el.type='password';}});
+        ['err-sa-fp-id','err-sa-fp-sec','err-sa-fp-new','err-sa-fp-confirm','err-sa-fp-step1-gen','err-sa-fp-step2-gen'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+        ['sa-fp-dot-1','sa-fp-dot-2'].forEach((id,i)=>{const el=document.getElementById(id);if(el){el.className='fp-step-dot'+(i===0?' active':'');el.innerText=i+1;}});
+        document.getElementById('sa-fp-line-1').className='fp-step-line';
+        document.querySelectorAll('#sa-fp-modal .toggle-pass').forEach(t=>t.innerText='SHOW');
+        ['sa-fp-rule-len','sa-fp-rule-upper','sa-fp-rule-lower','sa-fp-rule-special'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.remove('ok','fail');el.querySelector('.rule-icon').innerText='○';}});
+        document.getElementById('sa-fp-modal').classList.add('open');
+    }
+    function closeSaForgotPassword(){document.getElementById('sa-fp-modal').classList.remove('open');_saFpVerifiedId=null;}
+    function saFpStep1Verify(){
+        hideSaErr('err-sa-fp-id');hideSaErr('err-sa-fp-sec');
+        document.getElementById('err-sa-fp-step1-gen').style.display='none';
+        const id=document.getElementById('sa-fp-id').value.trim();
+        const code=document.getElementById('sa-fp-sec-code').value.trim().toUpperCase();
+        if(!id){showSaErr('err-sa-fp-id','Please enter your Super Admin ID');return;}
+        if(id.toUpperCase()!==SA_DEFAULT_ID){showSaErr('err-sa-fp-step1-gen','❌ No Super Admin account found with this ID');return;}
+        if(!code||code.length!==6){showSaErr('err-sa-fp-sec','Please enter the 6-character security code');return;}
+        const stored=JSON.parse(localStorage.getItem('Samarthak_SA_SecurityCode')||'null');
+        if(!stored||stored.code!==code||stored.used){showSaErr('err-sa-fp-step1-gen','❌ Invalid or already-used security code. Generate a new one from the dashboard.');return;}
+        _saFpVerifiedId=id;
+        document.getElementById('sa-fp-step1').style.display='none';
+        document.getElementById('sa-fp-step2').style.display='block';
+        document.getElementById('sa-fp-dot-1').className='fp-step-dot done';document.getElementById('sa-fp-dot-1').innerText='✓';
+        document.getElementById('sa-fp-dot-2').className='fp-step-dot active';
+        document.getElementById('sa-fp-line-1').className='fp-step-line done';
+    }
+    function checkSaFpPwdRules(){
+        const val=document.getElementById('sa-fp-new-pass').value;
+        const rules={'sa-fp-rule-len':val.length>=8,'sa-fp-rule-upper':/[A-Z]/.test(val),'sa-fp-rule-lower':/[a-z]/.test(val),'sa-fp-rule-special':/[^A-Za-z0-9]/.test(val)};
+        Object.entries(rules).forEach(([id,ok])=>{const el=document.getElementById(id);if(!el)return;el.classList.toggle('ok',ok);el.classList.toggle('fail',val.length>0&&!ok);el.querySelector('.rule-icon').innerText=ok?'✓':(val.length>0?'✗':'○');});
+    }
+    function saFpStep2Save(){
+        hideSaErr('err-sa-fp-new');hideSaErr('err-sa-fp-confirm');
+        document.getElementById('err-sa-fp-step2-gen').style.display='none';
+        const nw=document.getElementById('sa-fp-new-pass').value;
+        const conf=document.getElementById('sa-fp-confirm-pass').value;
+        const err=validateSaPass(nw);
+        if(err){showSaErr('err-sa-fp-new',err);checkSaFpPwdRules();return;}
+        if(nw!==conf){showSaErr('err-sa-fp-confirm','Passwords do not match');return;}
+        const custom=JSON.parse(localStorage.getItem('Samarthak_SA_Passwords')||'{}');
+        custom[SA_DEFAULT_ID]=nw;localStorage.setItem('Samarthak_SA_Passwords',JSON.stringify(custom));
+        const stored=JSON.parse(localStorage.getItem('Samarthak_SA_SecurityCode')||'null');
+        if(stored){stored.used=true;localStorage.setItem('Samarthak_SA_SecurityCode',JSON.stringify(stored));}
+        document.getElementById('sa-fp-step2').style.display='none';
+        document.getElementById('sa-fp-success').style.display='block';
+    }
+
+    // ===== SECURITY CODE =====
+    function openSaSecurityCode(){
+        _saScVisible=false;
+        const code=getSaSecCode();
+        const valEl=document.getElementById('sa-sc-val');
+        const btnEl=document.getElementById('sa-sc-toggle-btn');
+        if(valEl){valEl.innerText=code;valEl.className='sc-code-value sc-code-hidden';}
+        if(btnEl)btnEl.innerText='👁 Show Code';
+        document.getElementById('sa-sc-modal').classList.add('open');
+    }
+    function closeSaSecurityCode(){document.getElementById('sa-sc-modal').classList.remove('open');}
+    function toggleSaSecCode(){
+        _saScVisible=!_saScVisible;
+        const valEl=document.getElementById('sa-sc-val');const btnEl=document.getElementById('sa-sc-toggle-btn');
+        if(valEl)valEl.className='sc-code-value '+(_saScVisible?'sc-code-visible':'sc-code-hidden');
+        if(btnEl)btnEl.innerText=_saScVisible?'🙈 Hide Code':'👁 Show Code';
+    }
+    function copySaSecCode(){
+        const code=getSaSecCode();
+        if(!code)return;
+        navigator.clipboard.writeText(code).then(()=>alert('✅ Security code copied!')).catch(()=>{const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert('✅ Code copied!');});
+    }
+
+    // ===== AUTO REFRESH =====
+    setInterval(()=>{if(_loggedInSuperAdmin&&!document.getElementById('sa-ticket-modal').classList.contains('modal-open')&&!document.getElementById('sa-transfer-modal').classList.contains('modal-open')){loadAllData();renderSaStats();updateSaNotifs();}},5000);
+    window.addEventListener('storage',e=>{if(e.key==='Samarthak_DB'&&_loggedInSuperAdmin){loadAllData();renderSaStats();updateSaNotifs();}});
+</script>
+</body>
+</html>
